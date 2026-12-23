@@ -44,7 +44,7 @@ def get_country(id):
 @app.route('/countries',methods=['POST'])
 def add_country():
     data = request.get_json()
-    existing_country = Countries.query.filter_by(name=["name"]
+    existing_country = Countries.query.filter_by(name=data["name"]
                                                  ).first()
     if existing_country:
         return jsonify({"error": "Country alredy exits"}),409

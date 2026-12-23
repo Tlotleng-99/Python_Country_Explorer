@@ -29,11 +29,11 @@ def test_get_country_by_id2(client):
     assert response.status_code ==200
 
 
-# def test_create_country(client):
-#     country_data = {"name": 'Namibia',
-#                     "capital": 'Windhoek',
-#                     "region": 'Africa'}
+def test_create_country(client):
+    country_data = {"name": 'Namibia',
+                    "capital": 'Windhoek',
+                    "region": 'Africa'}
 
-#     response = client.post("/countries", json = country_data)
+    response = client.post("/countries", json = country_data)
 
-#     assert response.status_code ==409
+    assert response.status_code ==409
