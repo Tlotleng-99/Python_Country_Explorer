@@ -45,5 +45,15 @@ def update_country(id):
     country= Countries(name = request.json['name'], capital = request.json['capital'],region = request.json['region'])
     db.session.commit()
     return jsonify({"message": "Country updated successfully"}), 200
+
+@app.route('/countries/<int:id>', methods=['DELETE'])
+def delete_country(id):
+    country =db.session.get(Countries, id)
+    if country is None:
+        return jsonify({"error": "Country does not exits"}), 404
+    db.session.delete(country)
+    db.session.commit()
+    return jsonify({"message": "Country has been deleted successfully"}),200
+    
     
 
