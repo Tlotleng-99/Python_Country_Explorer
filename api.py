@@ -1,59 +1,104 @@
-from flask import Flask, request
 from flask import request, jsonify
-app = Flask(__name__)
 from app import app, db, Countries
+
 
 @app.route('/')
 def index():
     return 'hello!'
-#displaying all the countries
-@app.route('/countries')
+
+
+# GET all countries
+@app.route('/countries', methods=['GET'])
 def get_countries():
     countries = Countries.query.all()
     output = []
+
     for country in countries:
-        country_data = {'name': country.name, 'capital': country.capital, 'region': country.region}
+        country_data = {
+            'id': country.id,
+            'name': country.name,
+            'capital': country.capital,
+            'region': country.region
+        }
         output.append(country_data)
-    return{"Country" : output}
 
-#flexibility to choose the project i want
-@app.route("/countries/<int:id>")
+    return jsonify({"Country": output}), 200
+
+
+# GET a country by ID
+@app.route('/countries/<int:id>', methods=['GET'])
 def get_country(id):
-    country = Countries.query.get_or_404(id)
-    return {'name': country.name, 'capital': country.capital, 'region': country.region}
-    
+    country = db.session.get(Countries, id)
 
-@app.route('/countries',methods=['POST'])
+    if country is None:
+        return jsonify({"error": "Country does not exist"}), 404
+
+    return jsonify({
+        "id": country.id,
+        "name": country.name,
+        "capital": country.capital,
+        "region": country.region
+    }), 200
+
+
+# POST - Create a country
+@app.route('/countries', methods=['POST'])
 def add_country():
     data = request.get_json()
-    existing_country = Countries.query.filter_by(name=data["name"]
-                                                 ).first()
+
+    existing_country = Countries.query.filter_by(
+        name=data["name"]
+    ).first()
+
     if existing_country:
-        return jsonify({"error": "Country alredy exits"}),409
-    
-    country= Countries(name= request.json['name'],capital=request.json['capital'], region = request.json['region'])
+        return jsonify({"error": "Country already exists"}), 409
+
+    country = Countries(
+        name=data["name"],
+        capital=data["capital"],
+        region=data["region"]
+    )
+
     db.session.add(country)
     db.session.commit()
-    return jsonify({"message": "Country added successfully"}), 201
+
+    return jsonify({
+        "message": "Country added successfully",
+        "id": country.id
+    }), 201
+
+
+# PUT - Update a country
 @app.route('/countries/<int:id>', methods=['PUT'])
 def update_country(id):
     data = request.get_json()
     country = db.session.get(Countries, id)
+
     if country is None:
-        return jsonify({"error": "databse already exits"}),404
+        return jsonify({"error": "Country does not exist"}), 404
 
-    country= Countries(name = request.json['name'], capital = request.json['capital'],region = request.json['region'])
+    country.name = data["name"]
+    country.capital = data["capital"]
+    country.region = data["region"]
+
     db.session.commit()
-    return jsonify({"message": "Country updated successfully"}), 200
 
+    return jsonify({
+        "message": "Country updated successfully"
+    }), 200
+
+
+# DELETE - Delete a country
 @app.route('/countries/<int:id>', methods=['DELETE'])
 def delete_country(id):
-    country =db.session.get(Countries, id)
+    country = db.session.get(Countries, id)
+
     if country is None:
-        return jsonify({"error": "Country does not exits"}), 404
+        return jsonify({"error": "Country does not exist"}), 404
+
     db.session.delete(country)
     db.session.commit()
-    return jsonify({"message": "Country has been deleted successfully"}),200
-    
-    
 
+    return jsonify({
+        "message": "Country has been deleted successfully"
+    }), 200

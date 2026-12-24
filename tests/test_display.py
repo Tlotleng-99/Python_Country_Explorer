@@ -1,48 +1,51 @@
-import pytest
-import pytest
-from app import app
-import api
-
-
-@pytest.fixture
-def client():
-    app.config["TESTING"] = True
-    with app.test_client() as client:
-        yield client
-
-
 def test_home(client):
     response = client.get("/")
-    assert response.status_code ==200
-    assert response.data ==b"hello!"
+    assert response.status_code == 200
+    assert response.data == b"hello!"
 
 
 def test_all_countries(client):
     response = client.get("/countries")
-    assert response.status_code ==200
+    assert response.status_code == 200
+
 
 def test_get_country_by_id1(client):
-    response = client.get("/countries/1")
-    assert response.status_code ==200
+    country = {
+        "name": "Namibia",
+        "capital": "Windhoek",
+        "region": "Africa"
+    }
+
+    response = client.post("/countries", json=country)
+    country_id = response.get_json()["id"]
+
+    response = client.get(f"/countries/{country_id}")
+    assert response.status_code == 200
+
 
 def test_get_country_by_id2(client):
-    response = client.get("/countries/2")
-    assert response.status_code ==200
+    response = client.get("/countries/99999")
+    assert response.status_code == 404
 
 
 def test_create_country(client):
-    country_data = {"name": 'Namibia',
-                    "capital": 'Windhoek',
-                    "region": 'Africa'}
+    country = {
+        "name": "Namibia",
+        "capital": "Windhoek",
+        "region": "Africa"
+    }
 
-    response = client.post("/countries", json = country_data)
+    response = client.post("/countries", json=country)
+    assert response.status_code == 201
 
-    assert response.status_code ==409
+    # Check for duplicate country
+    response = client.post("/countries", json=country)
+    assert response.status_code == 409
+
 
 def test_update_country(client):
-
     country = {
-        "name": "Test Country",
+        "name": "Update Test Country",
         "capital": "Test Capital",
         "region": "Africa"
     }
@@ -50,36 +53,39 @@ def test_update_country(client):
     response = client.post("/countries", json=country)
     assert response.status_code == 201
 
-   
+    country_id = response.get_json()["id"]
+
     updated_country = {
         "name": "Updated Country",
         "capital": "New Capital",
         "region": "Europe"
     }
 
-    response = client.put("/countries/1", json=updated_country)
+    response = client.put(
+        f"/countries/{country_id}",
+        json=updated_country
+    )
 
     assert response.status_code == 200
 
+
 def test_delete_country(client):
- 
     country = {
-        "name": "Botswana",
+        "name": "Delete Test Country",
         "capital": "Gaborone",
         "region": "Africa"
     }
 
-    response = client.post('/countries', json=country)
+    response = client.post("/countries", json=country)
     assert response.status_code == 201
 
     country_id = response.get_json()["id"]
 
-    response = client.delete(f'/countries/{country_id}')
-
+    response = client.delete(f"/countries/{country_id}")
     assert response.status_code == 200
+
     assert response.get_json()["message"] == \
         "Country has been deleted successfully"
 
-  
-    response = client.get(f'/countries/{country_id}')
+    response = client.get(f"/countries/{country_id}")
     assert response.status_code == 404
