@@ -1,6 +1,7 @@
 import pytest
+import pytest
 from app import app
-from app import app, db, Countries
+import api
 
 
 @pytest.fixture
@@ -37,3 +38,25 @@ def test_create_country(client):
     response = client.post("/countries", json = country_data)
 
     assert response.status_code ==409
+
+def test_update_country(client):
+    # Create a country to update
+    country = {
+        "name": "Test Country",
+        "capital": "Test Capital",
+        "region": "Africa"
+    }
+
+    response = client.post("/countries", json=country)
+    assert response.status_code == 201
+
+    # Update the country using its ID
+    updated_country = {
+        "name": "Updated Country",
+        "capital": "New Capital",
+        "region": "Europe"
+    }
+
+    response = client.put("/countries/1", json=updated_country)
+
+    assert response.status_code == 200

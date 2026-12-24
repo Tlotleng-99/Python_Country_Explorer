@@ -1,5 +1,4 @@
 from flask import Flask, request
-from flask_sqlalchemy import SQLAlchemy
 from flask import request, jsonify
 app = Flask(__name__)
 from app import app, db, Countries
@@ -36,3 +35,15 @@ def add_country():
     db.session.add(country)
     db.session.commit()
     return jsonify({"message": "Country added successfully"}), 201
+@app.route('/countries/<int:id>', methods=['PUT'])
+def update_country(id):
+    data = request.get_json()
+    country = db.session.get(Countries, id)
+    if country is None:
+        return jsonify({"error": "databse already exits"}),404
+
+    country= Countries(name = request.json['name'], capital = request.json['capital'],region = request.json['region'])
+    db.session.commit()
+    return jsonify({"message": "Country updated successfully"}), 200
+    
+
