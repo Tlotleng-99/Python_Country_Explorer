@@ -40,7 +40,7 @@ def test_create_country(client):
     assert response.status_code ==409
 
 def test_update_country(client):
-    # Create a country to update
+
     country = {
         "name": "Test Country",
         "capital": "Test Capital",
@@ -50,7 +50,7 @@ def test_update_country(client):
     response = client.post("/countries", json=country)
     assert response.status_code == 201
 
-    # Update the country using its ID
+   
     updated_country = {
         "name": "Updated Country",
         "capital": "New Capital",
@@ -60,3 +60,26 @@ def test_update_country(client):
     response = client.put("/countries/1", json=updated_country)
 
     assert response.status_code == 200
+
+def test_delete_country(client):
+ 
+    country = {
+        "name": "Botswana",
+        "capital": "Gaborone",
+        "region": "Africa"
+    }
+
+    response = client.post('/countries', json=country)
+    assert response.status_code == 201
+
+    country_id = response.get_json()["id"]
+
+    response = client.delete(f'/countries/{country_id}')
+
+    assert response.status_code == 200
+    assert response.get_json()["message"] == \
+        "Country has been deleted successfully"
+
+  
+    response = client.get(f'/countries/{country_id}')
+    assert response.status_code == 404
